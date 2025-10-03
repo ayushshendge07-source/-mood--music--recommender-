@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mood-Based Music Recommender</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      flex-direction: column;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+
+    .form-box {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 30px;
+      width: 350px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+      animation: fadeIn 0.8s ease-in-out;
+      text-align: center;
+    }
+
+    .form-box h2 {
+      margin-bottom: 20px;
+      color: #fff;
+    }
+
+    input {
+      width: 90%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    button {
+      padding: 10px 18px;
+      background: linear-gradient(90deg, #43cea2, #185a9d);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    .toggle-link {
+      display: block;
+      margin-top: 15px;
+      color: #ffeb3b;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    #moodSection {
+      text-align: center;
+      animation: fadeIn 0.8s ease-in-out;
+      width: 100%;
+      max-width: 600px;
+      position: relative;
+    }
+
+    #logoutBtn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(5px);
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    #logoutBtn:hover {
+      background: white;
+      color: #764ba2;
+      transform: scale(1.05);
+    }
+
+    .mood-btn {
+      margin: 10px;
+      padding: 12px 25px;
+      border-radius: 12px;
+      font-size: 1rem;
+      border: none;
+      cursor: pointer;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      backdrop-filter: blur(5px);
+      transition: all 0.3s ease;
+    }
+
+    .mood-btn:hover {
+      background: white;
+      color: #764ba2;
+      transform: translateY(-3px);
+    }
+
+    #songs {
+      margin-top: 20px;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    .song {
+      display: block;
+      background: rgba(255,255,255,0.15);
+      padding: 15px;
+      border-radius: 10px;
+      margin: 10px auto;
+      width: 90%;
+      color: white;
+      backdrop-filter: blur(6px);
+      transition: transform 0.2s;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+
+    .song:hover {
+      transform: scale(1.03);
+      background: rgba(255,255,255,0.25);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <h1>🎶 Mood-Based Music Recommender</h1>
+
+  <div class="form-box" id="authForm">
+    <h2 id="formTitle">Register</h2>
+    <div id="extraFields">
+      <input type="text" id="regName" placeholder="Full Name"><br>
+      <input type="email" id="regEmail" placeholder="Email"><br>
+    </div>
+    <input type="text" id="username" placeholder="Username"><br>
+    <input type="password" id="password" placeholder="Password"><br>
+    <button onclick="handleAuth()">Register</button>
+    <span class="toggle-link" onclick="toggleForm()">Already have an account? Login here</span>
+  </div>
+
+  <div id="moodSection" style="display:none;">
+    <button id="logoutBtn" onclick="logout()">🚪 Logout</button>
+    <h2>Welcome <span id="currentUser"></span> 👋</h2>
+    <p>Select your mood:</p>
+    <button class="mood-btn" onclick="showSongs('happy')">😊 Happy</button>
+    <button class="mood-btn" onclick="showSongs('sad')">😢 Sad</button>
+    <button class="mood-btn" onclick="showSongs('energetic')">⚡ Energetic</button>
+    <button class="mood-btn" onclick="showSongs('relax')">😌 Relax</button>
+    <div id="songs"></div>
+  </div>
+
+<script>
+  let isRegister = true;
+
+  function toggleForm() {
+    isRegister = !isRegister;
+    document.getElementById("formTitle").innerText = isRegister ? "Register" : "Login";
+    document.querySelector("#authForm button").innerText = isRegister ? "Register" : "Login";
+    document.querySelector(".toggle-link").innerText = isRegister
+      ? "Already have an account? Login here"
+      : "New user? Register here";
+    document.getElementById("extraFields").style.display = isRegister ? "block" : "none";
+  }
+
+  function handleAuth() {
+    let u = document.getElementById("username").value.trim();
+    let p = document.getElementById("password").value.trim();
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    if (isRegister) {
+      let name = document.getElementById("regName").value.trim();
+      let email = document.getElementById("regEmail").value.trim();
+
+      if (!name || !email || !u || !p) {
+        alert("⚠ Please fill all fields.");
+        return;
+      }
+
+      let exists = users.find(user => user.username === u || user.email === email);
+      if (exists) {
+        alert("⚠ Username or Email already exists!");
+        return;
+      }
+
+      let newUser = { name, email, username: u, password: p };
+      users.push(newUser);
+      localStorage.setItem("users", JSON.stringify(users));
+      localStorage.setItem("loggedUser", JSON.stringify(newUser));
+      showMoodSection(newUser);
+      alert("✅ Registration successful!");
+    } 
+    else {
+      let found = users.find(user => user.username === u && user.password === p);
+      if (found) {
+        localStorage.setItem("loggedUser", JSON.stringify(found));
+        showMoodSection(found);
+        alert("✅ Login successful!");
+      } else {
+        alert("❌ Invalid login. Try again!");
+      }
+    }
+  }
+
+  function showMoodSection(user) {
+    document.getElementById("currentUser").innerText = user.name + " (" + user.username + ")";
+    document.getElementById("authForm").style.display = "none";
+    document.getElementById("moodSection").style.display = "block";
+  }
+
+  function logout() {
+    localStorage.removeItem("loggedUser");
+    location.reload();
+  }
+
+  // Auto login if user already saved
+  if (localStorage.getItem("loggedUser")) {
+    let user = JSON.parse(localStorage.getItem("loggedUser"));
+    showMoodSection(user);
+  }
+
+  // 🔹 Mood-based songs with standard YouTube URLs
+  const moodSongs = {
+    happy: [
+      { name: "Happy - Pharrell Williams", url: "https://www.youtube.com/watch?v=ZbZSe6N_BXs" },
+      { name: "Can't Stop the Feeling - Justin Timberlake", url: "https://www.youtube.com/watch?v=ru0K8uYEZWw" },
+      { name: "Good Vibrations - The Beach Boys", url: "https://www.youtube.com/watch?v=Eab_beh07HU" }
+    ],
+    sad: [
+      { name: "Someone Like You - Adele", url: "https://www.youtube.com/watch?v=hLQl3WQQoQ0" },
+      { name: "Fix You - Coldplay", url: "https://www.youtube.com/watch?v=k4V3Mo61fJM" },
+      { name: "Stay With Me - Sam Smith", url: "https://www.youtube.com/watch?v=pB-5XG-DbAA" }
+    ],
+    energetic: [
+      { name: "Eye of the Tiger - Survivor", url: "https://www.youtube.com/watch?v=btPJPFnesV4" },
+      { name: "Thunderstruck - AC/DC", url: "https://www.youtube.com/watch?v=v2AC41dglnM" },
+      { name: "Uptown Funk - Bruno Mars", url: "https://www.youtube.com/watch?v=OPf0YbXqDm0" }
+    ],
+    relax: [
+      { name: "Weightless - Marconi Union", url: "https://www.youtube.com/watch?v=UfcAVejslrU" },
+      { name: "Clair de Lune - Debussy", url: "https://www.youtube.com/watch?v=CvFH_6DNRCY" },
+      { name: "Sunset Lover - Petit Biscuit", url: "https://www.youtube.com/watch?v=tlhGv6Vv6jc" }
+    ]
+  };
+
+  function showSongs(mood) {
+    const songsDiv = document.getElementById("songs");
+    songsDiv.innerHTML = ""; // Clear previous songs
+
+    if (moodSongs[mood]) {
+      moodSongs[mood].forEach(song => {
+        const songElem = document.createElement("div");
+        songElem.className = "song";
+        songElem.innerText = song.name;
+        // **MODIFIED PART**: Opens the song in a new tab instead of embedding
+        songElem.onclick = () => {
+          window.open(song.url, '_blank');
+        };
+        songsDiv.appendChild(songElem);
+      });
+    }
+  }
+</script>
+</body>
+</html>
